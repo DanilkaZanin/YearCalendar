@@ -1,0 +1,39 @@
+# AI-ревью PR (ai-review-java), пока только опечатки.
+# Модель во внутренней сети, поэтому job идёт на self-hosted runner, где лежит собранный jar.
+name: ai-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # PR из форков на свою машину не пускаем
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      # JDK 21 берётся с машины runner'а (JAVA_HOME): скачивание setup-java из сети не проходит
+      - name: AI-ревью
+        shell: powershell
+        env:
+          LLM_API_BASE: ${{ vars.LLM_API_BASE }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          AI_REVIEW_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_REVIEW_JAR: ${{ vars.AI_REVIEW_JAR }}
+        run: '& "$env:JAVA_HOME\bin\java.exe" -jar $env:AI_REVIEW_JAR --skill typos'
