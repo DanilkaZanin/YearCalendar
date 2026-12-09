@@ -26,16 +26,13 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
+      # JDK 21 берётся с машины runner'а (JAVA_HOME): скачивание setup-java из сети не проходит
       - name: AI-ревью
-        shell: pwsh
+        shell: powershell
         env:
           LLM_API_BASE: ${{ vars.LLM_API_BASE }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           AI_REVIEW_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_REVIEW_JAR: ${{ vars.AI_REVIEW_JAR }}
-        run: java -jar $env:AI_REVIEW_JAR --skill typos
+        run: '& "$env:JAVA_HOME\bin\java.exe" -jar $env:AI_REVIEW_JAR --skill typos'
