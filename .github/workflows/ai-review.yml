@@ -32,6 +32,7 @@ jobs:
         env:
           LLM_API_BASE: ${{ vars.LLM_API_BASE }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_REASONING_EFFORT: ${{ vars.LLM_REASONING_EFFORT }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           AI_REVIEW_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AI_REVIEW_JAR: ${{ vars.AI_REVIEW_JAR }}
